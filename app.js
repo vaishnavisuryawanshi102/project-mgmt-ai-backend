@@ -1,29 +1,38 @@
+const express = require("express");
+const path = require("path");
+require("dotenv").config();
 
-const express = require('express');
-require('dotenv').config();
+const cors = require("cors");
+const { connectDB } = require("./config/db");
 
-const cors = require('cors');
-const { connectDB } = require('./config/db');
+const userRoute = require("./routes/userRoute");
+const projectRoute = require("./routes/projectRoute");
 
 const app = express();
-const port = process.env.PORT || 7007;
+const PORT = process.env.PORT || 7007;
 
-// Middleware
 app.use(express.json());
 app.use(cors());
 
-// Database connection
-connectDB();
+app.use("/upload", express.static(path.join(__dirname, "upload")));
 
-// Routes
-app.use('/user', require('./routes/userRoute'));
+app.use("/user", userRoute);
+app.use("/project", projectRoute);
 
-// Default route
-app.get('/', (req, res) => {
-    res.send('Hello World');
+app.get("/", (req, res) => {
+    res.send("Hello World");
 });
 
-// Start server
-app.listen(port, () => {
-    console.log(`Server listening on port ${port}`);
-});
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`Server listening on port ${PORT}`);
+        });
+    } catch (error) {
+        console.log("Server Error:", error.message);
+    }
+};
+
+startServer();
